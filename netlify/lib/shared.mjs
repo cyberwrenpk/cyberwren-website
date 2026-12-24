@@ -11,9 +11,9 @@ const { Pool } = pg;
 let pool = null;
 
 export function getPool() {
-  if (!process.env.DATABASE_URL) return null;
+  if (!(process.env.DATABASE_URL || process.env.NETLIFY_DB_URL)) return null;
   if (!pool) {
-    const url = process.env.DATABASE_URL;
+    const url = process.env.DATABASE_URL || process.env.NETLIFY_DB_URL;
     const needsSsl = /sslmode=(require|verify-ca|verify-full)/i.test(url) ||
       !/@(localhost|127\.0\.0\.1)/.test(url);
     pool = new Pool({
