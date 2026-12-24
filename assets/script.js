@@ -418,3 +418,6 @@
     });
   })();
 })();
+
+document.addEventListener('click',function(e){if(e.target.classList&&e.target.classList.contains('cert-back-btn')){document.querySelectorAll('#verifyForm input').forEach(function(i){i.value='';});}});
+
