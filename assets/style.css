@@ -912,3 +912,19 @@ a.pf-contact-card:hover, a.pf-contact-card:focus-visible { border-color: rgba(23
 .cert-qr svg{display:block;width:100%;height:auto}
 .cert-qr span{display:block;text-align:center;font-family:"Archivo",sans-serif;font-weight:800;font-size:1.4cqw;color:#06254f;margin-top:.55cqw;white-space:nowrap}
 @media (max-width:640px){.verify-result.found{padding:14px 10px}}
+
+/* Approved certificate template refinement v2 */
+body.cert-only{background:#dfe8f5!important}
+body.cert-only .portal-card,body.cert-only .portal-card:has(.cert){max-width:1260px!important;background:transparent!important;box-shadow:none!important;border:none!important;padding:14px 10px!important;margin:0 auto!important}
+body.cert-only .verify-result.found{padding:0!important;background:transparent!important}
+.cert{width:min(1220px,97vw);margin:0 auto!important;border:3px solid #d9a514;border-radius:22px;box-shadow:0 24px 60px rgba(4,30,69,.30);background-color:#fffdf2}
+.cert-decor{transform:scaleX(1.07);transform-origin:left center}
+.cert-inner{padding:3.4% 5% 2.8% 27.5%}
+.cert-logo{height:9.2cqw!important;width:auto!important;display:block;margin:0 auto;mix-blend-mode:multiply}
+.cert-brand{margin-top:.2cqw}
+.cert-title{font-size:5.3cqw}
+.cert-name{font-size:5.5cqw}
+.cert-course{font-size:3.55cqw}
+.cert-seal{width:14.6cqw!important;height:14.6cqw!important}
+.cert-qr{border-width:.4cqw;border-radius:.8cqw;background:#fff}
+@media print{.cert{width:100%!important;border-radius:14px;box-shadow:none}}
