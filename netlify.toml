@@ -1,0 +1,50 @@
+# CyberWren — Netlify configuration
+# The website files (index.html + assets/) are published as-is.
+# Certificate verification runs as Netlify Functions (netlify/functions/)
+# against a PostgreSQL database. See README.md for the full setup.
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# Short API aliases (the website itself calls /.netlify/functions/... directly)
+[[redirects]]
+  from = "/api/verify"
+  to = "/.netlify/functions/verify-certificate"
+  status = 200
+
+[[redirects]]
+  from = "/api/issue"
+  to = "/.netlify/functions/issue-certificate"
+  status = 200
+
+# Never serve the database schema, backend source or project files publicly
+[[redirects]]
+  from = "/database/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404.html"
+  status = 404
+  force = true
