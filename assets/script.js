@@ -61,6 +61,9 @@
     var q = dlSearch ? dlSearch.value.trim().toLowerCase() : '';
     var shown = 0;
 
+/* Hide portal screen siblings when certificate-only */
+(function(){var r=document.getElementById('verifyResult');if(!r)return;var hidden=[];function apply(){var on=document.body.classList.contains('cert-only');hidden.forEach(function(el){el.style.display='';});hidden=[];if(!on)return;var node=r;while(node&&node!==document.body){var p=node.parentElement;if(!p)break;Array.prototype.forEach.call(p.children,function(s){if(s!==node){s.style.display='none';hidden.push(s);}});node=p;}}new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']});apply();})();
+
 /* Certificate-only view after successful verification */
 (function () {
   var result = document.getElementById('verifyResult');
