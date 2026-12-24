@@ -60,6 +60,41 @@
   function applyDlFilter(){
     var q = dlSearch ? dlSearch.value.trim().toLowerCase() : '';
     var shown = 0;
+
+/* Certificate-only view after successful verification */
+(function () {
+  var result = document.getElementById('verifyResult');
+  if (!result) return;
+  function showCertOnly() {
+    if (!/Certificate verified/.test(result.textContent)) return;
+    var kids = result.children;
+    if (kids.length >= 3) kids[kids.length - 1].classList.add('cert-print-area');
+    document.body.classList.add('cert-only');
+    window.scrollTo(0, 0);
+    if (!result.querySelector('.cert-actions')) {
+      var actions = document.createElement('div');
+      actions.className = 'cert-actions';
+      var back = document.createElement('button');
+      back.type = 'button'; back.className = 'cert-back-btn'; back.textContent = 'Back to Verification Portal';
+      back.addEventListener('click', function () {
+        document.body.classList.remove('cert-only');
+        result.innerHTML = '';
+        var input = document.getElementById('verifyInput');
+        if (input) input.value = '';
+        try { var u = new URL(location.href); u.searchParams.delete('cert'); u.hash = '/verify'; history.replaceState(null, '', u.pathname + u.search + '#/verify'); } catch (e) { location.hash = '/verify'; }
+        window.scrollTo(0, 0);
+        if (input) input.focus();
+      });
+      var printBtn = document.createElement('button');
+      printBtn.type = 'button'; printBtn.className = 'cert-print-btn'; printBtn.textContent = 'Print Certificate';
+      printBtn.addEventListener('click', function () { window.print(); });
+      actions.appendChild(back); actions.appendChild(printBtn);
+      result.appendChild(actions);
+    }
+  }
+  new MutationObserver(showCertOnly).observe(result, { childList: true, subtree: true });
+  showCertOnly();
+})();
     dlItems.forEach(function(item){
       var okCat = dlFilter==='all' || item.getAttribute('data-dl-cat')===dlFilter;
       var okSearch = !q || item.textContent.toLowerCase().indexOf(q)!==-1;
