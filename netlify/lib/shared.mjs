@@ -5,6 +5,8 @@
 //   SITE_URL      optional, defaults to https://www.cyberwren.com
 import pg from 'pg';
 import QRCode from 'qrcode';
+import { getConnectionString } from '@netlify/database';
+try { process.env.NETLIFY_DB_URL = getConnectionString(); } catch {}
 
 const { Pool } = pg;
 
@@ -85,6 +87,4 @@ export async function certificatePayload(row) {
     status: row.status,
   };
 }
-
-try { const m = await import('@netlify/database'); const cs = m.getConnectionString(); if (cs && !process.env.DATABASE_URL) process.env.NETLIFY_DB_URL = cs; } catch {}
 
