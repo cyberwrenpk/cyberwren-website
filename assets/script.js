@@ -424,3 +424,5 @@ document.addEventListener('click',function(e){if(e.target.classList&&e.target.cl
 
 /* Signature image on certificate */
 (function(){var r=document.getElementById('verifyResult');if(!r)return;function add(){var cert=r.querySelector('.cert');if(!cert||cert.querySelector('.cert-signature'))return;var names=cert.querySelectorAll('*');for(var i=0;i<names.length;i++){if(names[i].children.length===0&&names[i].textContent.trim()==='Mutahhir Ul Hassan'){var img=document.createElement('img');img.src='assets/signature.png';img.alt='Signature';img.className='cert-signature';names[i].parentElement.insertBefore(img,names[i]);break;}}}new MutationObserver(add).observe(r,{childList:true,subtree:true});add();})();
+
+;(function(){var t=document.getElementById('verifyResult');if(!t)return;function fix(){var s=t.querySelector('.cert-signature');if(!s)return;var n=[...t.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim()==='Mutahhir Ul Hassan');if(n.length>1&&s.nextElementSibling!==n[n.length-1])n[n.length-1].parentNode.insertBefore(s,n[n.length-1]);}new MutationObserver(()=>setTimeout(fix,50)).observe(t,{childList:true,subtree:true});})();
