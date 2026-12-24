@@ -929,8 +929,4 @@ body.cert-only .verify-result.found{padding:0!important;background:transparent!i
 .cert-qr{border-width:.4cqw;border-radius:.8cqw;background:#fff}
 @media print{.cert{width:100%!important;border-radius:14px;box-shadow:none}}
 
-.cert-signature{display:block;width:24cqw;max-width:280px;height:8.5cqw;max-height:96px;object-fit:contain;object-position:center bottom;mix-blend-mode:multiply;margin:1.2cqw auto .4cqw}
-
-
-.cert-logo{width:15cqw!important;height:auto!important;max-width:190px!important}.cert-signature{mix-blend-mode:multiply!important;background:transparent!important;height:7cqw!important;margin:.6cqw auto .2cqw!important}.cert{overflow:visible!important}body.cert-only .cert-inner{padding-bottom:2%!important}
-.cert-sign{border-top:none!important;margin-top:.8cqw!important}.cert-signature{border-bottom:.28cqw solid #06254f;padding-bottom:.3cqw}
+.cert-logo{width:15cqw!important;height:auto!important;max-width:190px!important}
