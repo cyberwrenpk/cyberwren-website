@@ -421,3 +421,6 @@
 
 document.addEventListener('click',function(e){if(e.target.classList&&e.target.classList.contains('cert-back-btn')){document.querySelectorAll('#verifyForm input').forEach(function(i){i.value='';});}});
 
+
+/* Signature image on certificate */
+(function(){var r=document.getElementById('verifyResult');if(!r)return;function add(){var cert=r.querySelector('.cert');if(!cert||cert.querySelector('.cert-signature'))return;var names=cert.querySelectorAll('*');for(var i=0;i<names.length;i++){if(names[i].children.length===0&&names[i].textContent.trim()==='Mutahhir Ul Hassan'){var img=document.createElement('img');img.src='assets/signature.png';img.alt='Signature';img.className='cert-signature';names[i].parentElement.insertBefore(img,names[i]);break;}}}new MutationObserver(add).observe(r,{childList:true,subtree:true});add();})();
