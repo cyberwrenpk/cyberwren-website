@@ -928,3 +928,6 @@ body.cert-only .verify-result.found{padding:0!important;background:transparent!i
 .cert-seal{width:14.6cqw!important;height:14.6cqw!important}
 .cert-qr{border-width:.4cqw;border-radius:.8cqw;background:#fff}
 @media print{.cert{width:100%!important;border-radius:14px;box-shadow:none}}
+
+.cert-signature{display:block;width:24cqw;max-width:280px;height:8.5cqw;max-height:96px;object-fit:contain;object-position:center bottom;mix-blend-mode:multiply;margin:1.2cqw auto .4cqw}
+
