@@ -85,3 +85,6 @@ export async function certificatePayload(row) {
     status: row.status,
   };
 }
+
+try { const m = await import('@netlify/database'); const cs = m.getConnectionString(); if (cs && !process.env.DATABASE_URL) process.env.NETLIFY_DB_URL = cs; } catch {}
+
