@@ -930,3 +930,6 @@ body.cert-only .verify-result.found{padding:0!important;background:transparent!i
 @media print{.cert{width:100%!important;border-radius:14px;box-shadow:none}}
 
 .cert-logo{width:15cqw!important;height:auto!important;max-width:190px!important}
+
+/* Approved template final v3: cream, curved navy left panel, gold ribbon/arcs, seal, QR; no signature */
+.cert{background:#fffdf4!important;overflow:hidden!important}.cert-inner{padding:2.6%4.5%2.2%27%!important}.cert-logo{width:13cqw!important;max-height:7.5cqw;object-fit:contain}.cert-presented{margin:1.4cqw 0 0!important}.cert-for{margin:1.2cqw 0 0!important}.cert-institute{margin:.6cqw 0 0!important}.cert-sign{margin-top:1.6cqw!important}.cert-verify-line{margin:.5cqw 0 0!important}
