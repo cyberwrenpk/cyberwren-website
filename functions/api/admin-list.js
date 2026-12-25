@@ -5,7 +5,7 @@ function authorised(request, env) {
 }
 export async function onRequestGet({ request, env }) {
   if (!authorised(request, env)) return json({ ok: false, error: 'Unauthorised' }, 401);
-  const rows = await env.DB.prepare(`SELECT c.id, c.certificate_number, c.lab_certificate_number, c.issue_date, c.lab_issue_date, c.status, c.lab_status, c.course_status, s.full_name AS student, co.course_name AS course FROM certificates c JOIN students s ON s.id = c.student_id JOIN courses co ON co.id = c.course_id ORDER BY c.id DESC`).all();
+  const rows = await env.DB.prepare(`SELECT c.id, c.student_id, c.certificate_number, c.lab_certificate_number, c.issue_date, c.lab_issue_date, c.status, c.lab_status, c.course_status, s.full_name AS student, co.course_name AS course FROM certificates c JOIN students s ON s.id = c.student_id JOIN courses co ON co.id = c.course_id ORDER BY c.id DESC`).all();
   return json({ ok: true, certificates: rows.results || [] });
 }
 export async function onRequestPost({ request, env }) {
