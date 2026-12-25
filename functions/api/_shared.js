@@ -27,7 +27,7 @@ export async function certificatePayload(row, origin) {
   } catch { qrSvg = ""; }
   return {
     certificate_number: row.certificate_number,
-    student: row.student,
+    student: row.student, photo_url: row.photo_url || null,
     course: row.course,
     issue_date: row.issue_date, issued: new Date(row.issue_date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
     institute_name: row.institute_name,
@@ -42,7 +42,7 @@ export async function certificatePayload(row, origin) {
 export const CERTIFICATE_SELECT = `
   SELECT c.certificate_number, c.issue_date, c.institute_name,
          c.issuer_name, c.issuer_title, c.status, c.verify_url,
-         s.full_name AS student, co.course_name AS course
+         s.full_name AS student, s.photo_url AS photo_url, co.course_name AS course
   FROM certificates c
   JOIN students s ON s.id = c.student_id
   JOIN courses co ON co.id = c.course_id`;
