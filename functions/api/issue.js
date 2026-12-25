@@ -2,7 +2,7 @@ import { json, readJson, cleanText, certificatePayload, verifyUrl, CERTIFICATE_S
 
 export async function onRequestPost({ request, env }) {
   if (!env.ADMIN_KEY || request.headers.get("x-admin-key") !== env.ADMIN_KEY) {
-    return json({ error: "Unauthorized." }, 401);
+    return json({ error: "Unauthorised" }, 401);
   }
   if (!env.DB) return json({ error: "Certificate database is not configured yet." }, 503);
   const body = await readJson(request);
@@ -40,11 +40,11 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare(
       `INSERT INTO certificates (certificate_number, student_id, course_id, issue_date, institute_name, issuer_name, issuer_title, lab_certificate_number, lab_issue_date, status, lab_status, course_status, verify_url)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'valid', ?, ?, ?)`
-    ).bind(certificateNumber, student.id, course.id, issueDate, instituteName, issuerName, issuerTitle, labCertificateNumber, labIssueDate, verifyUrl(origin, certificateNumber)).run();
+    ).bind(certificateNumber, student.id, course.id, issueDate, instituteName, issuerName, issuerTitle, labCertificateNumber, labIssueDate, labStatus, cleanText(body.course_status || body.courseStatus, 60) || "Passed", verifyUrl(origin, certificateNumber)).run();
     const row = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE c.certificate_number = ?`).bind(certificateNumber).first();
     return json({ ok: true, certificate: await certificatePayload(row, origin) }, 201);
   } catch (error) {
     console.error("issue failed", error);
-    return json({ error: "Could not issue the certificate." }, 500);
+    return json({ error: "Could not issue the certificate: " + (error && error.message ? error.message : String(error)) }, 500);
   }
 }
