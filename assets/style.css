@@ -885,7 +885,7 @@ body.cert-only{background:#dfe8f5!important}body.cert-only .portal-card{max-widt
 .cert-template .ct-course{left:35.5%;top:62.8%;width:57%;height:5.2%;font-size:2.15cqw;font-weight:600}
 .cert-template .ct-no{left:35.5%;top:79.5%;width:18.5%;height:5.8%;font-size:1.3cqw}
 .cert-template .ct-date{left:58.5%;top:79.5%;width:18.5%;height:5.8%;font-size:1.3cqw}
-.cert-template .ct-qr{position:absolute;left:79.8%;top:74.8%;width:8.8%;background:#fff;padding:.45cqw;box-sizing:border-box}
+.cert-template .ct-qr{position:absolute;left:77.9%;top:73.2%;width:10.7%;background:#fff;padding:.85cqw;box-sizing:border-box}
 .cert-template .ct-qr svg{display:block;width:100%;height:auto}
 @media print{.cert-template{width:100%;box-shadow:none}}
 
