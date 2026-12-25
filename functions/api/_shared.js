@@ -29,7 +29,7 @@ export async function certificatePayload(row, origin) {
     certificate_number: row.certificate_number,
     student: row.student,
     course: row.course,
-    issue_date: row.issue_date,
+    issue_date: row.issue_date, issued: new Date(row.issue_date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
     institute_name: row.institute_name,
     issuer_name: row.issuer_name,
     issuer_title: row.issuer_title,
