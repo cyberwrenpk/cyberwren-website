@@ -1,7 +1,7 @@
 import { json, readJson, cleanText, certificatePayload, verifyUrl, CERTIFICATE_SELECT } from "./_shared.js";
 
 export async function onRequestPost({ request, env }) {
-  if (!env.ADMIN_KEY || request.headers.get("x-admin-key") !== env.ADMIN_KEY) {
+  if (!env.ADMIN_KEY || (request.headers.get("x-admin-key") || "").trim() !== String(env.ADMIN_KEY).trim()) {
     return json({ error: "Unauthorised" }, 401);
   }
   if (!env.DB) return json({ error: "Certificate database is not configured yet." }, 503);
