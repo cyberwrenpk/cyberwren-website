@@ -4,7 +4,7 @@ async function lookup(env, query, origin) {
   const q = cleanText(query, 80);
   if (!q) return json({ found: false, error: "Please enter a Certificate Number or CNIC." }, 400);
   const digits = q.replace(/\D/g, "");
-  const isCnic = /^\d{13}$/.test(digits) && !/[A-Za-z]/.test(q);
+  const isCnic = /^\d{11,13}$/.test(digits) && !/[A-Za-z]/.test(q);
   try {
     if (isCnic) {
       const rows = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE s.cnic = ? ORDER BY c.issue_date DESC, c.id DESC`).bind(digits).all();
