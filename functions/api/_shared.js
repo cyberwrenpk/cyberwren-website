@@ -15,34 +15,34 @@ export function cleanText(value, max = 300) {
   return String(value ?? "").trim().replace(/\s+/g, " ").slice(0, max);
 }
 
-export function validEmail(value) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+export function verifyUrl(origin, certificateNumber) {
+  return `${origin}/#/verify?cert=${encodeURIComponent(certificateNumber)}`;
 }
 
 export async function certificatePayload(row, origin) {
-  const verificationUrl = `${origin}/?certificate=${encodeURIComponent(row.certificate_id)}`;
+  const url = verifyUrl(origin, row.certificate_number);
   let qrSvg = "";
   try {
-    qrSvg = await QRCode.toString(verificationUrl, { type: "svg", margin: 1, width: 180, color: { dark: "#071d3d", light: "#ffffff" } });
+    qrSvg = await QRCode.toString(url, { type: "svg", margin: 1, width: 180, color: { dark: "#071d3d", light: "#ffffff" } });
   } catch { qrSvg = ""; }
   return {
-    certificateId: row.certificate_id,
-    studentName: row.student_name,
-    courseName: row.course_name,
-    courseCode: row.course_code || "",
-    issueDate: row.issue_date,
+    certificate_number: row.certificate_number,
+    student: row.student,
+    course: row.course,
+    issue_date: row.issue_date,
+    institute_name: row.institute_name,
+    issuer_name: row.issuer_name,
+    issuer_title: row.issuer_title,
     status: row.status,
-    grade: row.grade || "",
-    verificationUrl,
-    qrSvg,
-    qrDataUrl: qrSvg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg)}` : "",
+    verify_url: url,
+    qr_svg: qrSvg,
   };
 }
 
 export const CERTIFICATE_SELECT = `
-  SELECT c.certificate_id, c.issue_date, c.status, c.grade,
-         s.full_name AS student_name,
-         co.course_name, co.course_code
+  SELECT c.certificate_number, c.issue_date, c.institute_name,
+         c.issuer_name, c.issuer_title, c.status, c.verify_url,
+         s.full_name AS student, co.course_name AS course
   FROM certificates c
   JOIN students s ON s.id = c.student_id
   JOIN courses co ON co.id = c.course_id`;
