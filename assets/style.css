@@ -890,3 +890,7 @@ body.cert-only{background:#dfe8f5!important}body.cert-only .portal-card{max-widt
 @media print{.cert-template{width:100%;box-shadow:none}}
 
 body.cert-only .portal-card:has(.cert-template){max-width:1260px!important;background:transparent!important;box-shadow:none!important}
+
+#verifyResult{width:min(98vw,1900px)!important;max-width:1900px!important;margin:20px auto!important;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}.cw-table{font-size:18px}.cw-table th,.cw-table td{padding:16px 14px}.cert-template{max-width:1900px!important;width:100%!important}.cw-landscape-wrap{width:100%!important;max-width:1900px!important;margin-left:auto!important;margin-right:auto!important}.cw-portrait{max-width:min(94vw,880px)!important;width:100%!important;margin-left:auto!important;margin-right:auto!important}.cw-lab-empty{max-width:1900px!important;width:100%!important;margin-left:auto!important;margin-right:auto!important}@media(max-width:700px){#verifyResult{width:100vw!important}.cw-table{font-size:15px}}@media print{#verifyResult{width:100%!important;left:auto!important;transform:none!important}}
+body.cert-only .portal-card{max-width:min(98vw,1900px)!important;width:min(98vw,1900px)!important}body{overflow-x:hidden}
+
