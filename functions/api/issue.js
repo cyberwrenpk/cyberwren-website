@@ -36,11 +36,11 @@ export async function onRequestPost({ request, env }) {
     const maxRow = await env.DB.prepare("SELECT MAX(CAST(substr(certificate_number, 9) AS INTEGER)) AS n FROM certificates").first();
     const seq = Number(maxRow?.n || 0) + 1;
     const certificateNumber = `CW-${issueDate.slice(0, 4)}-${String(seq).padStart(4, "0")}`;
-    const origin = new URL(request.url).origin;
+    const labStatus = cleanText(body.lab_status || body.labStatus, 60) || "Passed"; const labIssueDate = /passed/i.test(labStatus) ? (cleanText(body.lab_issue_date || body.labIssueDate, 20) || issueDate) : null; const labCertificateNumber = /passed/i.test(labStatus) ? `CW-LAB-${(labIssueDate || issueDate).slice(0, 4)}-${String(seq).padStart(4, "0")}` : null; const origin = new URL(request.url).origin;
     await env.DB.prepare(
-      `INSERT INTO certificates (certificate_number, student_id, course_id, issue_date, institute_name, issuer_name, issuer_title, status, lab_status, course_status, verify_url)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'valid', ?, ?, ?)`
-    ).bind(certificateNumber, student.id, course.id, issueDate, instituteName, issuerName, issuerTitle, verifyUrl(origin, certificateNumber)).run();
+      `INSERT INTO certificates (certificate_number, student_id, course_id, issue_date, institute_name, issuer_name, issuer_title, lab_certificate_number, lab_issue_date, status, lab_status, course_status, verify_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'valid', ?, ?, ?)`
+    ).bind(certificateNumber, student.id, course.id, issueDate, instituteName, issuerName, issuerTitle, labCertificateNumber, labIssueDate, verifyUrl(origin, certificateNumber)).run();
     const row = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE c.certificate_number = ?`).bind(certificateNumber).first();
     return json({ ok: true, certificate: await certificatePayload(row, origin) }, 201);
   } catch (error) {
