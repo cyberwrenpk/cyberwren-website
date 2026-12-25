@@ -11,9 +11,9 @@ export async function onRequestPost({ request, env }) {
   const courseName = cleanText(body.course_name || body.courseName, 200);
   const courseCode = cleanText(body.course_code || body.courseCode, 40).toUpperCase() || null;
   const issueDate = cleanText(body.issue_date || body.issueDate, 20) || new Date().toISOString().slice(0, 10);
-  const instituteName = cleanText(body.institute_name, 160) || "CyberWren";
+  const instituteName = cleanText(body.institute_name, 160) || "CyberWren • Cybersecurity & IT Training Institute";
   const issuerName = cleanText(body.issuer_name, 160) || "Mutahhir Ul Hassan";
-  const issuerTitle = cleanText(body.issuer_title, 160) || "Founder & Lead Instructor";
+  const issuerTitle = cleanText(body.issuer_title, 160) || "Founder & CEO, CyberWren";
   if (!fullName || !courseName || !/^\d{13}$/.test(cnic) || !/^\d{4}-\d{2}-\d{2}$/.test(issueDate)) {
     return json({ error: "full_name, 13-digit cnic, course_name and issue_date (YYYY-MM-DD) are required." }, 400);
   }
