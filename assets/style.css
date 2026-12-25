@@ -882,7 +882,7 @@ body.cert-only{background:#dfe8f5!important}body.cert-only .portal-card{max-widt
 .cert-template-img{display:block;width:100%;height:auto}
 .cert-template .ct-name,.cert-template .ct-course,.cert-template .ct-no,.cert-template .ct-date{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;background:transparent;color:#0a2a52;font-family:Georgia,'Times New Roman',serif;white-space:nowrap;font-family:Georgia,'Times New Roman',serif;line-height:1.15}
 .cert-template .ct-name{left:28.4%;top:47.2%;width:56%;height:7.6%;font-size:4.2cqw;font-weight:700;color:#000}
-.cert-template .ct-course{left:28.4%;top:61.2%;width:56%;height:6.6%;font-size:2.9cqw;font-weight:700;color:#0a2a52;background-image:linear-gradient(#c9a227,#c9a227);background-size:20cqw .18cqw;background-position:bottom center;background-repeat:no-repeat;padding-bottom:.8cqw;box-sizing:border-box}
+.cert-template .ct-course{left:28.4%;top:62.1%;width:56%;height:4.7%;font-size:2.9cqw;font-weight:700;color:#0a2a52;background-image:linear-gradient(#c9a227,#c9a227);background-size:20cqw .18cqw;background-position:bottom center;background-repeat:no-repeat;padding-bottom:.8cqw;box-sizing:border-box}
 .cert-template .ct-no{left:42%;top:77.6%;width:16%;height:3.8%;font-size:1.55cqw;justify-content:flex-start;text-align:left}
 .cert-template .ct-date{left:60%;top:77.6%;width:16%;height:3.8%;font-size:1.55cqw;justify-content:flex-start;text-align:left}
 .cert-template .ct-qr{position:absolute;left:77.9%;top:73.8%;width:8.6%;height:13.2%;background:#fff;padding:.35cqw;box-sizing:border-box}
