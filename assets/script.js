@@ -176,78 +176,9 @@
     });
   }
 
-  /* Gold seal: CYBERWREN circular text (top and bottom, readable),
-     stars left/right, W logo and VERIFIED in the centre. */
-  function sealSvg() {
-    return '<svg class="cert-seal" viewBox="0 0 240 240" role="img" aria-label="CyberWren verified seal">' +
-      '<defs>' +
-      '<path id="sealTop" d="M120,120 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/>' +
-      '<path id="sealBottom" d="M32,120 a88,88 0 0,0 176,0"/>' +
-      '</defs>' +
-      '<circle cx="120" cy="120" r="116" fill="#f2b705"/>' +
-      '<circle cx="120" cy="120" r="116" fill="none" stroke="#c98f04" stroke-width="3" stroke-dasharray="4 5"/>' +
-      '<circle cx="120" cy="120" r="104" fill="none" stroke="#06254f" stroke-width="2.5"/>' +
-      '<circle cx="120" cy="120" r="66" fill="none" stroke="#06254f" stroke-width="2.5"/>' +
-      '<text font-family="Archivo,sans-serif" font-weight="800" font-size="21" letter-spacing="6" fill="#06254f">' +
-      '<textPath href="#sealTop" startOffset="25%" text-anchor="middle">CYBERWREN</textPath></text>' +
-      '<text font-family="Archivo,sans-serif" font-weight="800" font-size="21" letter-spacing="6" fill="#06254f">' +
-      '<textPath href="#sealBottom" startOffset="50%" text-anchor="middle">CYBERWREN</textPath></text>' +
-      '<text x="34" y="129" font-size="24" fill="#06254f" text-anchor="middle">★</text>' +
-      '<text x="206" y="129" font-size="24" fill="#06254f" text-anchor="middle">★</text>' +
-      '<image href="assets/logo-icon.png" x="78" y="72" width="84" height="62"/>' +
-      '<text x="120" y="162" font-family="Archivo,sans-serif" font-weight="800" font-size="19" letter-spacing="2" fill="#06254f" text-anchor="middle">VERIFIED</text>' +
-      '</svg>';
-  }
-
-  /* The approved certificate design, populated with the student's record.
-     record.qr_svg / record.verify_url come from the Netlify Function. */
+  });  }  /* Approved certificate template picture, populated with the student's record. */
   function certificateHtml(record, certNo) { return '<div class="cert-template" role="img" aria-label="CyberWren Certificate of Completion issued to ' + escHtml(record.student) + ' for ' + escHtml(record.course) + ', certificate number ' + escHtml(certNo) + '"><img class="cert-template-img" src="cyberwren-certificate-template.png" alt=""><span class="ct-name">' + escHtml(record.student) + '</span><span class="ct-course">' + escHtml(record.course) + '</span><span class="ct-no">' + escHtml(certNo) + '</span><span class="ct-date">' + escHtml(record.issued || record.issue_date || '') + '</span><span class="ct-qr">' + (record.qr_svg || '') + '</span></div>';
-    var verifyUrl = record.verify_url || (SITE_BASE + '/#/verify?cert=' + encodeURIComponent(certNo));
-    return '<div class="cert" role="img" aria-label="CyberWren Certificate of Completion issued to ' +
-      escHtml(record.student) + ' for ' + escHtml(record.course) + ', certificate number ' + escHtml(certNo) + '">' +
-      '<svg class="cert-decor" viewBox="0 0 1800 1273" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M0,0 L252,0 C332,320 432,560 402,850 C377,1080 302,1200 237,1273 L0,1273 Z" fill="#06254f"/>' +
-      '<path d="M252,0 C332,320 432,560 402,850 C377,1080 302,1200 237,1273 L283,1273 C348,1200 423,1080 448,850 C478,560 378,320 298,0 Z" fill="#f2b705"/>' +
-      '<path d="M1800,0 L1800,1273 L1742,1273 C1768,900 1774,400 1758,0 Z" fill="#06254f"/>' +
-      '<path d="M-60,645 C240,645 415,480 432,295" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="5"/>' +
-      '<g fill="none" stroke="#f2b705">' +
-      '<circle cx="1175" cy="-60" r="395" stroke-opacity="0.35" stroke-width="4"/>' +
-      '<circle cx="1175" cy="-60" r="438" stroke-opacity="0.55" stroke-width="5"/>' +
-      '<circle cx="1175" cy="-60" r="482" stroke-opacity="0.8" stroke-width="6"/>' +
-      '<circle cx="1175" cy="-60" r="526" stroke-opacity="0.45" stroke-width="4"/>' +
-      '</g>' +
-      '<rect x="30" y="30" width="1740" height="1213" rx="20" fill="none" stroke="#f2b705" stroke-width="3"/>' +
-      '<rect x="50" y="50" width="1700" height="1173" rx="16" fill="none" stroke="#f2b705" stroke-width="2"/>' +
-      '</svg>' +
-      '<div class="cert-inner">' +
-      '<img class="cert-logo" src="assets/logo-icon.png" alt="">' +
-      '<p class="cert-brand">Cyber<span>Wren</span></p>' +
-      '<p class="cert-title">CERTIFICATE</p>' +
-      '<p class="cert-subtitle">OF COMPLETION</p>' +
-      '<div class="cert-rule" aria-hidden="true"></div>' +
-      '<p class="cert-presented">This certificate is proudly presented to</p>' +
-      '<p class="cert-name">' + escHtml(record.student) + '</p>' +
-      '<div class="cert-name-rule" aria-hidden="true"></div>' +
-      '<p class="cert-for">for successfully completing the professional course</p>' +
-      '<p class="cert-course">' + escHtml(record.course) + '</p>' +
-      '<p class="cert-institute">' + escHtml(record.institute_name || 'CyberWren • Cybersecurity & IT Training Institute') + '</p>' +
-      '<div class="cert-bottom">' +
-      sealSvg() +
-      '<div>' +
-      '<div class="cert-meta">' +
-      '<div><span>Certificate No.</span><strong>' + escHtml(certNo) + '</strong></div>' +
-      '<div><span>Date of Issue</span><strong>' + escHtml(record.issued) + '</strong></div>' +
-      '</div>' +
-      '<div class="cert-sign"><strong>' + escHtml(record.issuer_name || 'Mutahhir Ul Hassan') + '</strong><span>' + escHtml(record.issuer_title || 'Founder & CEO, CyberWren') + '</span></div>' +
-      '<p class="cert-verify-line">Verify online at www.cyberwren.com</p>' +
-      '</div>' +
-      '<a class="cert-qr" href="' + escHtml(verifyUrl) + '" aria-label="Scan to verify certificate ' + escHtml(certNo) + '">' +
-      (record.qr_svg ? record.qr_svg + '<span>Scan to Verify</span>' : '<span>Verify online</span><span>' + escHtml(certNo) + '</span>') + '</a>' +
-      '</div>' +
-      '</div></div>';
-  }
-
-  function showVerifyMessage(kind, headingText, bodyText) {
+    }function showVerifyMessage(kind, headingText, bodyText) {
     var box = document.getElementById('verifyResult');
     box.innerHTML = '';
     box.className = 'verify-result show ' + kind;
