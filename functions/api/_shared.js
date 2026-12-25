@@ -33,7 +33,7 @@ export async function certificatePayload(row, origin) {
     institute_name: row.institute_name,
     issuer_name: row.issuer_name,
     issuer_title: row.issuer_title,
-    status: row.status,
+    status: row.status, lab_status: row.lab_status || "Status Not Available", course_status: row.course_status || "Status Not Available", masked_cnic: row.cnic ? String(row.cnic).slice(0,5) + "*******" + String(row.cnic).slice(-1) : null,
     verify_url: url,
     qr_svg: qrSvg,
   };
@@ -41,7 +41,7 @@ export async function certificatePayload(row, origin) {
 
 export const CERTIFICATE_SELECT = `
   SELECT c.certificate_number, c.issue_date, c.institute_name,
-         c.issuer_name, c.issuer_title, c.status, c.verify_url,
+         c.issuer_name, c.issuer_title, c.status, c.lab_status, c.course_status, c.verify_url, s.cnic AS cnic,
          s.full_name AS student, s.photo_url AS photo_url, co.course_name AS course
   FROM certificates c
   JOIN students s ON s.id = c.student_id
