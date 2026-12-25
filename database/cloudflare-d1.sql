@@ -32,7 +32,7 @@ INSERT OR IGNORE INTO courses (course_name) VALUES
 
 CREATE TABLE IF NOT EXISTS certificates (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  certificate_number TEXT NOT NULL UNIQUE,
+  certificate_number TEXT NOT NULL UNIQUE, lab_certificate_number TEXT UNIQUE, lab_issue_date TEXT,
   student_id INTEGER NOT NULL REFERENCES students(id),
   course_id INTEGER NOT NULL REFERENCES courses(id),
   issue_date TEXT NOT NULL,
