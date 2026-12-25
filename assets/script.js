@@ -201,7 +201,7 @@
 
   /* The approved certificate design, populated with the student's record.
      record.qr_svg / record.verify_url come from the Netlify Function. */
-  function certificateHtml(record, certNo) {
+  function certificateHtml(record, certNo) { return '<div class="cert-template" role="img" aria-label="CyberWren Certificate of Completion issued to ' + escHtml(record.student) + ' for ' + escHtml(record.course) + ', certificate number ' + escHtml(certNo) + '"><img class="cert-template-img" src="cyberwren-certificate-template.png" alt=""><span class="ct-name">' + escHtml(record.student) + '</span><span class="ct-course">' + escHtml(record.course) + '</span><span class="ct-no">' + escHtml(certNo) + '</span><span class="ct-date">' + escHtml(record.issued || record.issue_date || '') + '</span><span class="ct-qr">' + (record.qr_svg || '') + '</span></div>';
     var verifyUrl = record.verify_url || (SITE_BASE + '/#/verify?cert=' + encodeURIComponent(certNo));
     return '<div class="cert" role="img" aria-label="CyberWren Certificate of Completion issued to ' +
       escHtml(record.student) + ' for ' + escHtml(record.course) + ', certificate number ' + escHtml(certNo) + '">' +
