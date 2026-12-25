@@ -28,10 +28,10 @@ export async function onRequestPost({ request, env }) {
     let student = await env.DB.prepare("SELECT id FROM students WHERE cnic = ?").bind(cnic).first();
     if (!student) {
       const r = await env.DB.prepare("INSERT INTO students (full_name, cnic, email, phone, photo_url) VALUES (?, ?, ?, ?, ?)")
-        .bind(fullName, cnic, cleanText(body.email, 200).toLowerCase() || null, cleanText(body.phone, 60) || null, cleanText(body.photo_url || body.photoUrl, 500) || null).run();
+        .bind(fullName, cnic, cleanText(body.email, 200).toLowerCase() || null, cleanText(body.phone, 60) || null, cleanText(body.photo_url || body.photoUrl, 400000) || null).run();
       student = { id: r.meta.last_row_id };
     } else {
-      await env.DB.prepare("UPDATE students SET full_name = ?, photo_url = COALESCE(?, photo_url) WHERE id = ?").bind(fullName, cleanText(body.photo_url || body.photoUrl, 500) || null, student.id).run();
+      await env.DB.prepare("UPDATE students SET full_name = ?, photo_url = COALESCE(?, photo_url) WHERE id = ?").bind(fullName, cleanText(body.photo_url || body.photoUrl, 400000) || null, student.id).run();
     }
     const maxRow = await env.DB.prepare("SELECT MAX(CAST(substr(certificate_number, 9) AS INTEGER)) AS n FROM certificates").first();
     const seq = Number(maxRow?.n || 0) + 1;
