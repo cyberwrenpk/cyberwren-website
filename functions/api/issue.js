@@ -1,20 +1,21 @@
-import { json, readJson, cleanText, validEmail, certificatePayload, CERTIFICATE_SELECT } from "./_shared.js";
+import { json, readJson, cleanText, certificatePayload, verifyUrl, CERTIFICATE_SELECT } from "./_shared.js";
 
 export async function onRequestPost({ request, env }) {
   if (!env.ADMIN_KEY || request.headers.get("x-admin-key") !== env.ADMIN_KEY) {
-    return json({ ok: false, message: "Unauthorized." }, 401);
+    return json({ error: "Unauthorized." }, 401);
   }
-  if (!env.DB) return json({ ok: false, message: "Certificate database is not configured yet." }, 503);
+  if (!env.DB) return json({ error: "Certificate database is not configured yet." }, 503);
   const body = await readJson(request);
-  const studentName = cleanText(body.studentName || body.student_name, 160);
-  const email = cleanText(body.email, 200).toLowerCase();
-  const phone = cleanText(body.phone, 60) || null;
-  const courseName = cleanText(body.courseName || body.course_name, 200);
-  const courseCode = cleanText(body.courseCode || body.course_code, 40).toUpperCase() || null;
-  const grade = cleanText(body.grade, 40) || null;
-  const issueDate = cleanText(body.issueDate || body.issue_date, 20) || new Date().toISOString().slice(0, 10);
-  if (!studentName || !courseName || !validEmail(email) || !/^\d{4}-\d{2}-\d{2}$/.test(issueDate)) {
-    return json({ ok: false, message: "studentName, valid email, courseName and issueDate (YYYY-MM-DD) are required." }, 400);
+  const fullName = cleanText(body.full_name || body.studentName, 160);
+  const cnic = String(body.cnic ?? "").replace(/\D/g, "");
+  const courseName = cleanText(body.course_name || body.courseName, 200);
+  const courseCode = cleanText(body.course_code || body.courseCode, 40).toUpperCase() || null;
+  const issueDate = cleanText(body.issue_date || body.issueDate, 20) || new Date().toISOString().slice(0, 10);
+  const instituteName = cleanText(body.institute_name, 160) || "CyberWren";
+  const issuerName = cleanText(body.issuer_name, 160) || "Mutahhir Ul Hassan";
+  const issuerTitle = cleanText(body.issuer_title, 160) || "Founder & Lead Instructor";
+  if (!fullName || !courseName || !/^\d{13}$/.test(cnic) || !/^\d{4}-\d{2}-\d{2}$/.test(issueDate)) {
+    return json({ error: "full_name, 13-digit cnic, course_name and issue_date (YYYY-MM-DD) are required." }, 400);
   }
   try {
     let course = courseCode
@@ -24,31 +25,26 @@ export async function onRequestPost({ request, env }) {
       const r = await env.DB.prepare("INSERT INTO courses (course_code, course_name) VALUES (?, ?)").bind(courseCode, courseName).run();
       course = { id: r.meta.last_row_id };
     }
-    let student = await env.DB.prepare("SELECT id FROM students WHERE lower(email) = ?").bind(email).first();
+    let student = await env.DB.prepare("SELECT id FROM students WHERE cnic = ?").bind(cnic).first();
     if (!student) {
-      const r = await env.DB.prepare("INSERT INTO students (full_name, email, phone) VALUES (?, ?, ?)").bind(studentName, email, phone).run();
+      const r = await env.DB.prepare("INSERT INTO students (full_name, cnic, email, phone) VALUES (?, ?, ?, ?)")
+        .bind(fullName, cnic, cleanText(body.email, 200).toLowerCase() || null, cleanText(body.phone, 60) || null).run();
       student = { id: r.meta.last_row_id };
     } else {
-      await env.DB.prepare("UPDATE students SET full_name = ?, phone = COALESCE(?, phone) WHERE id = ?").bind(studentName, phone, student.id).run();
+      await env.DB.prepare("UPDATE students SET full_name = ? WHERE id = ?").bind(fullName, student.id).run();
     }
-    const year = issueDate.slice(0, 4);
-    const countRow = await env.DB.prepare("SELECT COUNT(*) AS n FROM certificates WHERE certificate_id LIKE ?").bind(`CW-${year}-%`).first();
-    let seq = Number(countRow?.n || 0) + 1;
-    let certificateId = "";
-    for (;;) {
-      certificateId = `CW-${year}-${String(seq).padStart(4, "0")}`;
-      const exists = await env.DB.prepare("SELECT 1 AS x FROM certificates WHERE certificate_id = ?").bind(certificateId).first();
-      if (!exists) break;
-      seq += 1;
-    }
-    await env.DB.prepare(
-      "INSERT INTO certificates (certificate_id, student_id, course_id, issue_date, grade, status) VALUES (?, ?, ?, ?, ?, 'valid')"
-    ).bind(certificateId, student.id, course.id, issueDate, grade).run();
-    const row = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE c.certificate_id = ?`).bind(certificateId).first();
+    const maxRow = await env.DB.prepare("SELECT MAX(CAST(substr(certificate_number, 9) AS INTEGER)) AS n FROM certificates").first();
+    const seq = Number(maxRow?.n || 0) + 1;
+    const certificateNumber = `CW-${issueDate.slice(0, 4)}-${String(seq).padStart(4, "0")}`;
     const origin = new URL(request.url).origin;
-    return json({ ok: true, certificate: await certificatePayload(row, origin) }, 201);
+    await env.DB.prepare(
+      `INSERT INTO certificates (certificate_number, student_id, course_id, issue_date, institute_name, issuer_name, issuer_title, status, verify_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'valid', ?)`
+    ).bind(certificateNumber, student.id, course.id, issueDate, instituteName, issuerName, issuerTitle, verifyUrl(origin, certificateNumber)).run();
+    const row = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE c.certificate_number = ?`).bind(certificateNumber).first();
+    return json({ ok: true, record: await certificatePayload(row, origin) }, 201);
   } catch (error) {
     console.error("issue failed", error);
-    return json({ ok: false, message: "Could not issue the certificate." }, 500);
+    return json({ error: "Could not issue the certificate." }, 500);
   }
 }
