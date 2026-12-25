@@ -38,8 +38,8 @@ export async function onRequestPost({ request, env }) {
     const certificateNumber = `CW-${issueDate.slice(0, 4)}-${String(seq).padStart(4, "0")}`;
     const origin = new URL(request.url).origin;
     await env.DB.prepare(
-      `INSERT INTO certificates (certificate_number, student_id, course_id, issue_date, institute_name, issuer_name, issuer_title, status, verify_url)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'valid', ?)`
+      `INSERT INTO certificates (certificate_number, student_id, course_id, issue_date, institute_name, issuer_name, issuer_title, status, lab_status, course_status, verify_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'valid', ?, ?, ?)`
     ).bind(certificateNumber, student.id, course.id, issueDate, instituteName, issuerName, issuerTitle, verifyUrl(origin, certificateNumber)).run();
     const row = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE c.certificate_number = ?`).bind(certificateNumber).first();
     return json({ ok: true, certificate: await certificatePayload(row, origin) }, 201);
