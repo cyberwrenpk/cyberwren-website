@@ -7,13 +7,13 @@ async function lookup(env, query, origin) {
   const isCnic = /^\d{11,13}$/.test(digits) && !/[A-Za-z]/.test(q);
   try {
     if (isCnic) {
-      const rows = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE s.cnic = ? ORDER BY c.issue_date DESC, c.id DESC`).bind(digits).all();
+      const rows = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE s.cnic = ? AND COALESCE(c.status,'valid')='valid' ORDER BY c.issue_date DESC, c.id DESC`).bind(digits).all();
       const list = rows.results || [];
       if (!list.length) return json({ found: false }, 404);
       const certificates = await Promise.all(list.map((r) => certificatePayload(r, origin)));
       return json({ found: true, type: "profile", student: { name: list[0].student, photo_url: list[0].photo_url || null }, certificates, certificate: certificates[0] });
     }
-    const row = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE upper(c.certificate_number) = ? OR upper(c.lab_certificate_number) = ? LIMIT 1`).bind(q.toUpperCase(), q.toUpperCase()).first();
+    const row = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE (upper(c.certificate_number) = ? OR upper(c.lab_certificate_number) = ?) AND COALESCE(c.status,'valid')='valid' LIMIT 1`).bind(q.toUpperCase(), q.toUpperCase()).first();
     if (!row) return json({ found: false }, 404);
     const matched = row.lab_certificate_number && row.lab_certificate_number.toUpperCase() === q.toUpperCase() ? "lab" : "course";
     return json({ found: true, type: "certificate", matched, certificate: await certificatePayload(row, origin) });
