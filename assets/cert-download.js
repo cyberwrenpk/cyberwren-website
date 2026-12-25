@@ -24,7 +24,7 @@ document.addEventListener('click',async function(e){
  const el=targetFor(id);if(!el)return;const old=btn.textContent;btn.textContent='Preparing...';
  try{const canvas=await render(el);const name=id.replace('cw','').replace(/Save|Print/,'').toLowerCase();
   if(id.endsWith('Print')){const win=window.open('','_blank');win.document.write('<html><head><title>CyberWren Certificate</title><style>@page{size:landscape;margin:8mm}body{margin:0}img{width:100%}</style></head><body><img src="'+canvas.toDataURL('image/png')+'" onload="setTimeout(function(){window.print()},300)"></body></html>');win.document.close()}
-  else{const a=document.createElement('a');a.download='cyberwren-'+name+'-certificate.png';a.href=canvas.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}
+  else{const a=document.createElement('a');a.download='cyberwren-'+name+'-certificate.png';canvas.toBlob(function(b){a.href=URL.createObjectURL(b);document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)},'image/png')}
  }catch(err){alert('Download failed: '+err.message)}
  btn.textContent=old;
 },true);
