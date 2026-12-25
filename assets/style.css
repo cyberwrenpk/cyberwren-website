@@ -904,3 +904,5 @@ section:has(#verifyResult),.wrap:has(#verifyResult),div:has(>#verifyResult){max-
 .ct-lab-heading{background-color:transparent!important;background-image:url('certificate-template-blank.png')!important;background-size:100cqw auto!important;background-position:-36.4cqw -25cqw!important;background-repeat:no-repeat!important}
 
 .ct-lab-heading{background-size:200cqw auto!important;background-position:-90cqw -38cqw!important}
+.cert-template::after{content:"";position:absolute;left:41%;top:80.5%;width:17%;height:8.5%;background:url('signature.png') center bottom/contain no-repeat;z-index:3;pointer-events:none}
+
