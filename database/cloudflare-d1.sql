@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS certificates (
   issuer_name TEXT NOT NULL DEFAULT 'Mutahhir Ul Hassan',
   issuer_title TEXT NOT NULL DEFAULT 'Founder & CEO, CyberWren',
   verify_url TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'valid' CHECK (status IN ('valid', 'revoked')),
+  status TEXT NOT NULL DEFAULT 'valid' CHECK (status IN ('valid', 'revoked')), lab_status TEXT DEFAULT 'Passed', course_status TEXT DEFAULT 'Passed',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
