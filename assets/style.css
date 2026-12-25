@@ -895,3 +895,5 @@ body.cert-only .portal-card:has(.cert-template){max-width:1260px!important;backg
 body.cert-only .portal-card{max-width:min(98vw,1900px)!important;width:min(98vw,1900px)!important}body{overflow-x:hidden}
 
 .cw-table{min-width:0!important;width:100%!important}.cw-table-wrap{overflow-x:auto}@media(max-width:1400px){.cw-table{font-size:15px}.cw-table th,.cw-table td{padding:12px 8px}}@media(max-width:800px){.cw-table{font-size:13px}.cw-table th,.cw-table td{padding:10px 6px}}
+.cw-badge{white-space:normal!important;text-align:center}.cw-table td{overflow-wrap:anywhere}.cw-table .btn{padding:10px 16px!important}
+
