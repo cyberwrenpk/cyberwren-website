@@ -917,3 +917,4 @@ section:has(#verifyResult),.wrap:has(#verifyResult),div:has(>#verifyResult){max-
 .ct-lab-heading{background-position:-56cqw -58cqw!important}
 .ct-lab-heading{background-position:-140cqw -78cqw!important}
 #verifyResult{width:100%!important;max-width:100%!important;left:auto!important;transform:none!important;margin:0 auto!important}.cert-template,.cw-landscape-wrap,.cw-lab-empty{width:100%!important;max-width:1250px!important;margin-left:auto!important;margin-right:auto!important}.cw-portrait{max-width:880px!important}
+.ct-lab-heading{display:none!important}
