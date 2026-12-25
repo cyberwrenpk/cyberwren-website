@@ -156,7 +156,7 @@
   });
 
   /* Certificate verification — live Netlify backend.
-     The form calls the Netlify Function /.netlify/functions/verify-certificate,
+     The form calls the Netlify Function /api/verify,
      which checks the certificate number or CNIC against the PostgreSQL
      database (DATABASE_URL environment variable on Netlify) and returns
      only the matching certificate. Student records and CNIC numbers are
@@ -167,7 +167,7 @@
      number, issue date and a QR code encoding the verify URL.
      If the backend is not configured yet, the portal says so honestly —
      it never claims a certificate is verified without the database. */
-  var VERIFY_ENDPOINT = '/.netlify/functions/verify-certificate';
+  var VERIFY_ENDPOINT = '/api/verify';
   var SITE_BASE = 'https://www.cyberwren.com';
 
   function escHtml(s) {
