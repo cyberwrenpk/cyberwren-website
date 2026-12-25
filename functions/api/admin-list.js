@@ -1,7 +1,7 @@
 import { json } from './_shared.js';
 function authorised(request, env) {
   const key = request.headers.get('x-admin-key') || '';
-  return Boolean(env.ADMIN_KEY) && key === env.ADMIN_KEY;
+  return Boolean(env.ADMIN_KEY) && key.trim() === String(env.ADMIN_KEY).trim();
 }
 export async function onRequestGet({ request, env }) {
   if (!authorised(request, env)) return json({ ok: false, error: 'Unauthorised' }, 401);
