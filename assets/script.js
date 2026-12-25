@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  document.getElementById('year').textContent = new Date().getFullYear();
+  document.getElementById('year').textContent = Math.max(2027, new Date().getFullYear());
 
   /* Mobile nav */
   var burger = document.getElementById('burger');
