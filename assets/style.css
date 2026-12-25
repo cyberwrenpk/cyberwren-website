@@ -878,14 +878,14 @@ a.pf-contact-card:hover, a.pf-contact-card:focus-visible { border-color: rgba(23
 }
 
 body.cert-only{background:#dfe8f5!important}body.cert-only .portal-card{max-width:1260px!important;background:transparent!important;box-shadow:none!important}body.cert-only .verify-result.found{padding:0!important;background:transparent!important}/* Approved certificate template image with dynamic fields overlaid. */
-.cert-template{position:relative;width:min(1220px,97vw);margin:0 auto;container-type:inline-size;background:#fffdf3;box-shadow:0 18px 50px rgba(4,30,69,.25)}
+.cert-template{position:relative;width:100%;max-width:1100px;margin:0 auto;container-type:inline-size;background:#fffdf3;box-shadow:0 18px 50px rgba(4,30,69,.25)}
 .cert-template-img{display:block;width:100%;height:auto}
 .cert-template .ct-name,.cert-template .ct-course,.cert-template .ct-no,.cert-template .ct-date{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;background:#fffdf3;color:#0a2a52;font-family:Georgia,'Times New Roman',serif;line-height:1.15}
-.cert-template .ct-name{left:38%;top:41.2%;width:46.5%;height:9.5%;font-size:3.35cqw;font-weight:700}
-.cert-template .ct-course{left:38%;top:55.2%;width:46.5%;height:8.5%;font-size:2.15cqw;font-weight:600}
-.cert-template .ct-no{left:32.5%;top:72.8%;width:18.5%;height:5.8%;font-size:1.3cqw}
-.cert-template .ct-date{left:55.5%;top:72.8%;width:18.5%;height:5.8%;font-size:1.3cqw}
-.cert-template .ct-qr{position:absolute;left:78.6%;top:68.2%;width:11.8%;background:#fff;padding:.45cqw;box-sizing:border-box}
+.cert-template .ct-name{left:41%;top:47.5%;width:46.5%;height:9.5%;font-size:3.35cqw;font-weight:700}
+.cert-template .ct-course{left:41%;top:61.8%;width:46.5%;height:8.5%;font-size:2.15cqw;font-weight:600}
+.cert-template .ct-no{left:35.5%;top:79.5%;width:18.5%;height:5.8%;font-size:1.3cqw}
+.cert-template .ct-date{left:58.5%;top:79.5%;width:18.5%;height:5.8%;font-size:1.3cqw}
+.cert-template .ct-qr{position:absolute;left:79.8%;top:74.8%;width:8.8%;background:#fff;padding:.45cqw;box-sizing:border-box}
 .cert-template .ct-qr svg{display:block;width:100%;height:auto}
 @media print{.cert-template{width:100%;box-shadow:none}}
 
