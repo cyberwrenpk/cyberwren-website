@@ -42,7 +42,7 @@ export async function onRequestPost({ request, env }) {
        VALUES (?, ?, ?, ?, ?, ?, ?, 'valid', ?)`
     ).bind(certificateNumber, student.id, course.id, issueDate, instituteName, issuerName, issuerTitle, verifyUrl(origin, certificateNumber)).run();
     const row = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE c.certificate_number = ?`).bind(certificateNumber).first();
-    return json({ ok: true, record: await certificatePayload(row, origin) }, 201);
+    return json({ ok: true, certificate: await certificatePayload(row, origin) }, 201);
   } catch (error) {
     console.error("issue failed", error);
     return json({ error: "Could not issue the certificate." }, 500);
