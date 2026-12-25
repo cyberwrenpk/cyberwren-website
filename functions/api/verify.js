@@ -10,8 +10,8 @@ async function lookup(env, query, origin) {
     const row = isCnic
       ? await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE s.cnic = ? ORDER BY c.created_at DESC LIMIT 1`).bind(digits).first()
       : await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE upper(c.certificate_number) = ? LIMIT 1`).bind(q.toUpperCase()).first();
-    if (!row) return json({ found: false });
-    return json({ found: true, record: await certificatePayload(row, origin) });
+    if (!row) return json({ found: false }, 404);
+    return json({ found: true, certificate: await certificatePayload(row, origin) });
   } catch (error) {
     console.error("verify failed", error);
     return json({ found: false, error: "Certificate verification is temporarily unavailable." }, 500);
