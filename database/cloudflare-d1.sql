@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS students (
   full_name TEXT NOT NULL,
   cnic TEXT UNIQUE,
   email TEXT,
-  phone TEXT,
+  phone TEXT,  photo_url TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
