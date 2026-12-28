@@ -248,7 +248,18 @@
     if (!m) return;
     var certNo = decodeURIComponent(m[1]);
     document.getElementById('certId').value = certNo;
-    runVerification(certNo);
+    /* Submit the form so verify-profile.js renders the approved detail
+       view (it moves #verifyResult out of .portal-card). Rendering here
+       instead left the result inside .portal-card, which cert-only CSS
+       hides, giving a blank screen after scanning the QR code. Defer
+       until verify-profile.js has loaded on first page load. */
+    var go = function () {
+      document.getElementById('verifyForm').dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true }));
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', go);
+    } else { go(); }
   }
   window.addEventListener('hashchange', checkScanLink);
   checkScanLink();
