@@ -1,5 +1,22 @@
 import { json, readJson, cleanText, certificatePayload, verifyUrl, CERTIFICATE_SELECT } from "./_shared.js";
 
+function courseLetter(courseName) {
+  const name = courseName.toLowerCase();
+  if (name.includes("rhcsa")) return "R";
+  if (name.includes("aws") || name.includes("cloud")) return "A";
+  if (name.includes("ccna")) return "N";
+  if (name.includes("active directory")) return "M";
+  if (name.includes("ceh") || name.includes("ethical hacking")) return "C";
+  if (name.includes("devops")) return "D";
+  if (name.includes("mcse")) return "S";
+  if (name.includes("web")) return "W";
+  if (name.includes("graphic")) return "G";
+  if (name.includes("english")) return "E";
+  if (name.includes("cit") || name.includes("information technology")) return "T";
+  const first = courseName.match(/[A-Za-z]/);
+  return first ? first[0].toUpperCase() : "X";
+}
+
 export async function onRequestPost({ request, env }) {
   if (!env.ADMIN_KEY || (request.headers.get("x-admin-key") || "").trim() !== String(env.ADMIN_KEY).trim()) {
     return json({ error: "Unauthorised" }, 401);
@@ -43,12 +60,30 @@ export async function onRequestPost({ request, env }) {
     } else {
       await env.DB.prepare("UPDATE students SET full_name = ?, photo_url = COALESCE(?, photo_url) WHERE id = ?").bind(fullName, cleanText(body.photo_url || body.photoUrl, 400000) || null, student.id).run();
     }
-    const maxRow = await env.DB.prepare("SELECT MAX(CAST(substr(certificate_number, 9) AS INTEGER)) AS n FROM certificates").first();
-    const seq = Number(maxRow?.n || 0) + 1;
-    const certificateNumber = requestedCertificateNumber || `CW-${issueDate.slice(0, 4)}-${String(seq).padStart(4, "0")}`;
-    const requestedSeqMatch = requestedCertificateNumber.match(/^CW-\d{4}-(\d+)$/i);
-    const labSeq = requestedSeqMatch ? Number(requestedSeqMatch[1]) : seq;
-    const labStatus = cleanText(body.lab_status || body.labStatus, 60) || "Passed"; const labIssueDate = /passed/i.test(labStatus) ? (cleanText(body.lab_issue_date || body.labIssueDate, 20) || issueDate) : null; const labCertificateNumber = /passed/i.test(labStatus) ? `CW-LAB-${(labIssueDate || issueDate).slice(0, 4)}-${String(labSeq).padStart(4, "0")}` : null; const origin = new URL(request.url).origin;
+    const letter = courseLetter(courseName);
+    const existingNumbers = await env.DB.prepare("SELECT certificate_number FROM certificates").all();
+    let batch = 101;
+    let serial = 1;
+    for (const row of existingNumbers.results || []) {
+      const match = String(row.certificate_number || "").match(/^CW-\d{2}-([A-Z])(\d+)-(\d+)$/i);
+      if (!match || match[1].toUpperCase() !== letter) continue;
+      const existingBatch = Number(match[2]);
+      const existingSerial = Number(match[3]);
+      if (existingBatch > batch || (existingBatch === batch && existingSerial >= serial)) {
+        batch = existingBatch;
+        serial = existingSerial + 1;
+      }
+    }
+    const certificateNumber = requestedCertificateNumber || `CW-${issueDate.slice(2, 4)}-${letter}${batch}-${String(serial).padStart(3, "0")}`;
+    const labStatus = cleanText(body.lab_status || body.labStatus, 60) || "Passed";
+    const labIssueDate = /passed/i.test(labStatus) ? (cleanText(body.lab_issue_date || body.labIssueDate, 20) || issueDate) : null;
+    const certificateMatch = certificateNumber.match(/^CW-(\d{2})-([A-Za-z]\d+)-(\d+)$/);
+    const labCertificateNumber = /passed/i.test(labStatus)
+      ? (certificateMatch
+        ? `CW-${certificateMatch[1]}-${certificateMatch[2].toUpperCase()}-L${certificateMatch[3].padStart(3, "0")}`
+        : `CW-${(labIssueDate || issueDate).slice(2, 4)}-${letter}${batch}-L${String(serial).padStart(3, "0")}`)
+      : null;
+    const origin = new URL(request.url).origin;
     if (labCertificateNumber) {
       const existingLab = labCertificateNumber.toLowerCase() === certificateNumber.toLowerCase()
         ? { certificate_number: certificateNumber }
