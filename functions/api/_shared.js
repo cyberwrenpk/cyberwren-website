@@ -11,6 +11,7 @@ export async function readJson(request) {
   try { return await request.json(); } catch { return {}; }
 }
 
+export async function ensureDurationColumn(db){try{await db.prepare('ALTER TABLE certificates ADD COLUMN duration TEXT').run();}catch(e){/* column already exists */}}
 export function cleanText(value, max = 300) {
   return String(value ?? "").trim().replace(/\s+/g, " ").slice(0, max);
 }
@@ -26,7 +27,7 @@ export async function certificatePayload(row, origin) {
     qrSvg = await QRCode.toString(url, { type: "svg", margin: 1, width: 180, color: { dark: "#071d3d", light: "#ffffff" } });
   } catch { qrSvg = ""; } let labQrSvg = ""; const labUrl = row.lab_certificate_number ? verifyUrl(origin, row.lab_certificate_number) : null; if (labUrl) { try { labQrSvg = await QRCode.toString(labUrl, { type: "svg", margin: 1, width: 180, color: { dark: "#071d3d", light: "#ffffff" } }); } catch { labQrSvg = ""; } }
   return {
-    certificate_number: row.certificate_number,
+    certificate_number: row.certificate_number, duration: row.duration || null,
     student: row.student, photo_url: row.photo_url || null,
     course: row.course,
     issue_date: row.issue_date, issued: new Date(row.issue_date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
@@ -40,7 +41,7 @@ export async function certificatePayload(row, origin) {
 }
 
 export const CERTIFICATE_SELECT = `
-  SELECT c.certificate_number, c.lab_certificate_number, c.lab_issue_date, c.issue_date, c.institute_name,
+  SELECT c.certificate_number, c.duration, c.lab_certificate_number, c.lab_issue_date, c.issue_date, c.institute_name,
          c.issuer_name, c.issuer_title, c.status, c.lab_status, c.course_status, c.verify_url, s.cnic AS cnic,
          s.full_name AS student, s.photo_url AS photo_url, co.course_name AS course
   FROM certificates c

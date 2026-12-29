@@ -1,4 +1,4 @@
-import { json, readJson, cleanText, certificatePayload, verifyUrl, CERTIFICATE_SELECT } from "./_shared.js";
+import { json, readJson, cleanText, certificatePayload, verifyUrl, CERTIFICATE_SELECT, ensureDurationColumn } from "./_shared.js";
 
 function courseLetter(courseName) {
   const name = courseName.toLowerCase();
@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Unauthorised" }, 401);
   }
   if (!env.DB) return json({ error: "Certificate database is not configured yet." }, 503);
-  const body = await readJson(request);
+  const body = await readJson(request); await ensureDurationColumn(env.DB);
   const fullName = cleanText(body.full_name || body.studentName, 160);
   const cnic = String(body.cnic ?? "").replace(/\D/g, "");
   const courseName = cleanText(body.course_name || body.courseName, 200);
@@ -49,7 +49,7 @@ export async function onRequestPost({ request, env }) {
       ? await env.DB.prepare("SELECT id FROM courses WHERE course_code = ?").bind(courseCode).first()
       : await env.DB.prepare("SELECT id FROM courses WHERE lower(course_name) = lower(?)").bind(courseName).first();
     if (!course) {
-      const r = await env.DB.prepare("INSERT INTO courses (course_code, course_name) VALUES (?, ?)").bind(courseCode, courseName).run();
+      const r = await env.DB.prepare("INSERT INTO courses (course_code, course_name) VALUES (?, ?, ?)").bind(courseCode, courseName).run();
       course = { id: r.meta.last_row_id };
     }
     let student = await env.DB.prepare("SELECT id FROM students WHERE cnic = ?").bind(cnic).first();
@@ -93,9 +93,9 @@ export async function onRequestPost({ request, env }) {
       }
     }
     await env.DB.prepare(
-      `INSERT INTO certificates (certificate_number, student_id, course_id, issue_date, institute_name, issuer_name, issuer_title, lab_certificate_number, lab_issue_date, status, lab_status, course_status, verify_url)
+      `INSERT INTO certificates (duration, certificate_number, student_id, course_id, issue_date, institute_name, issuer_name, issuer_title, lab_certificate_number, lab_issue_date, status, lab_status, course_status, verify_url)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'valid', ?, ?, ?)`
-    ).bind(certificateNumber, student.id, course.id, issueDate, instituteName, issuerName, issuerTitle, labCertificateNumber, labIssueDate, labStatus, cleanText(body.course_status || body.courseStatus, 60) || "Passed", verifyUrl(origin, certificateNumber)).run();
+    ).bind(cleanText(body.duration, 60) || null, certificateNumber, student.id, course.id, issueDate, instituteName, issuerName, issuerTitle, labCertificateNumber, labIssueDate, labStatus, cleanText(body.course_status || body.courseStatus, 60) || "Passed", verifyUrl(origin, certificateNumber)).run();
     const row = await env.DB.prepare(`${CERTIFICATE_SELECT} WHERE c.certificate_number = ?`).bind(certificateNumber).first();
     return json({ ok: true, certificate: await certificatePayload(row, origin) }, 201);
   } catch (error) {

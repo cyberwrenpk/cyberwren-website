@@ -1,6 +1,6 @@
-import { json, readJson, cleanText, certificatePayload, CERTIFICATE_SELECT } from "./_shared.js";
+import { json, readJson, cleanText, certificatePayload, CERTIFICATE_SELECT, ensureDurationColumn } from "./_shared.js";
 async function lookup(env, query, origin) {
-  if (!env.DB) return json({ found: false, error: "Certificate database is not configured yet." }, 503);
+  await ensureDurationColumn(env.DB).catch(()=>{}); if (!env.DB) return json({ found: false, error: "Certificate database is not configured yet." }, 503);
   const q = cleanText(query, 80);
   if (!q) return json({ found: false, error: "Please enter a Certificate Number or CNIC." }, 400);
   const digits = q.replace(/\D/g, "");
