@@ -764,7 +764,7 @@ section.about{padding:0;background:#0b1120}
 }
 .pf-gallery img {
   width: 100%; height: auto; aspect-ratio: 3 / 4;
-  object-fit: contain; object-position: center;
+  object-fit: cover; object-position: center;
   background: var(--panel-2);
 }
 .pf-gallery figcaption { padding: 14px 18px; color: #cfd8e8; font-weight: 600; font-size: 0.96rem; }
@@ -792,7 +792,7 @@ section.about{padding:0;background:#0b1120}
 }
 .pf-project-photo img {
   width: min(330px, 100%); height: auto; aspect-ratio: 3 / 4;
-  object-fit: contain; object-position: center;
+  object-fit: cover; object-position: center 25%;
   background: var(--panel-2);
   border: 1px solid var(--line); border-radius: var(--radius);
   margin-inline: auto;
