@@ -14,10 +14,20 @@ export async function onRequestPost({ request, env }) {
   const instituteName = cleanText(body.institute_name, 160) || "CyberWren • Cybersecurity & IT Training Institute";
   const issuerName = cleanText(body.issuer_name, 160) || "Mutahhir Ul Hassan";
   const issuerTitle = cleanText(body.issuer_title, 160) || "Founder & CEO, CyberWren";
+  const requestedCertificateNumber = String(body.certificate_number ?? body.certificateNumber ?? "").trim();
   if (!fullName || !courseName || !/^\d{13}$/.test(cnic) || !/^\d{4}-\d{2}-\d{2}$/.test(issueDate)) {
     return json({ error: "full_name, 13-digit cnic, course_name and issue_date (YYYY-MM-DD) are required." }, 400);
   }
+  if (requestedCertificateNumber && (requestedCertificateNumber.length > 60 || /\s/.test(requestedCertificateNumber))) {
+    return json({ error: "Certificate number must be 60 characters or fewer and must not contain spaces. Leave it empty to generate one automatically." }, 400);
+  }
   try {
+    if (requestedCertificateNumber) {
+      const existing = await env.DB.prepare("SELECT certificate_number FROM certificates WHERE lower(certificate_number) = lower(?) OR lower(COALESCE(lab_certificate_number, '')) = lower(?)").bind(requestedCertificateNumber, requestedCertificateNumber).first();
+      if (existing) {
+        return json({ error: `Certificate number ${requestedCertificateNumber} already exists. Please choose a different certificate number.` }, 409);
+      }
+    }
     let course = courseCode
       ? await env.DB.prepare("SELECT id FROM courses WHERE course_code = ?").bind(courseCode).first()
       : await env.DB.prepare("SELECT id FROM courses WHERE lower(course_name) = lower(?)").bind(courseName).first();
@@ -35,8 +45,18 @@ export async function onRequestPost({ request, env }) {
     }
     const maxRow = await env.DB.prepare("SELECT MAX(CAST(substr(certificate_number, 9) AS INTEGER)) AS n FROM certificates").first();
     const seq = Number(maxRow?.n || 0) + 1;
-    const certificateNumber = `CW-${issueDate.slice(0, 4)}-${String(seq).padStart(4, "0")}`;
-    const labStatus = cleanText(body.lab_status || body.labStatus, 60) || "Passed"; const labIssueDate = /passed/i.test(labStatus) ? (cleanText(body.lab_issue_date || body.labIssueDate, 20) || issueDate) : null; const labCertificateNumber = /passed/i.test(labStatus) ? `CW-LAB-${(labIssueDate || issueDate).slice(0, 4)}-${String(seq).padStart(4, "0")}` : null; const origin = new URL(request.url).origin;
+    const certificateNumber = requestedCertificateNumber || `CW-${issueDate.slice(0, 4)}-${String(seq).padStart(4, "0")}`;
+    const requestedSeqMatch = requestedCertificateNumber.match(/^CW-\d{4}-(\d+)$/i);
+    const labSeq = requestedSeqMatch ? Number(requestedSeqMatch[1]) : seq;
+    const labStatus = cleanText(body.lab_status || body.labStatus, 60) || "Passed"; const labIssueDate = /passed/i.test(labStatus) ? (cleanText(body.lab_issue_date || body.labIssueDate, 20) || issueDate) : null; const labCertificateNumber = /passed/i.test(labStatus) ? `CW-LAB-${(labIssueDate || issueDate).slice(0, 4)}-${String(labSeq).padStart(4, "0")}` : null; const origin = new URL(request.url).origin;
+    if (labCertificateNumber) {
+      const existingLab = labCertificateNumber.toLowerCase() === certificateNumber.toLowerCase()
+        ? { certificate_number: certificateNumber }
+        : await env.DB.prepare("SELECT certificate_number FROM certificates WHERE lower(certificate_number) = lower(?) OR lower(COALESCE(lab_certificate_number, '')) = lower(?)").bind(labCertificateNumber, labCertificateNumber).first();
+      if (existingLab) {
+        return json({ error: `Lab certificate number ${labCertificateNumber} already exists. Please choose a different certificate number.` }, 409);
+      }
+    }
     await env.DB.prepare(
       `INSERT INTO certificates (certificate_number, student_id, course_id, issue_date, institute_name, issuer_name, issuer_title, lab_certificate_number, lab_issue_date, status, lab_status, course_status, verify_url)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'valid', ?, ?, ?)`
@@ -45,6 +65,9 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, certificate: await certificatePayload(row, origin) }, 201);
   } catch (error) {
     console.error("issue failed", error);
+    if (requestedCertificateNumber && /unique|constraint/i.test(error && error.message ? error.message : String(error))) {
+      return json({ error: `Certificate number ${requestedCertificateNumber} already exists. Please choose a different certificate number.` }, 409);
+    }
     return json({ error: "Could not issue the certificate: " + (error && error.message ? error.message : String(error)) }, 500);
   }
 }
